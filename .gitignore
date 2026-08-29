@@ -13,3 +13,7 @@ __pycache__/
 .venv/
 *.egg-info/
 .ipynb_checkpoints/
+
+# foodlog dev
+foodlog/node_modules/
+foodlog/test/.tmp-*.csv

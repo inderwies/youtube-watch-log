@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Food Log</title>
+<meta name="description" content="Personal calorie and protein tracker">
+
+<!-- Installable on iOS: Share -> Add to Home Screen -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Food Log">
+<meta name="theme-color" content="#111417">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="daynav" id="prevDay" aria-label="Previous day">&#8249;</button>
+  <button class="daytitle" id="dayTitle" aria-label="Jump to today">Today</button>
+  <button class="daynav" id="nextDay" aria-label="Next day">&#8250;</button>
+</header>
+
+<main id="main">
+
+  <!-- ============ TODAY ============ -->
+  <section class="view" id="view-today">
+    <div class="rings">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fg cal" id="ringCal" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-label">
+          <b id="calNow">0</b>
+          <span id="calGoalLbl">/ 2200</span>
+          <em>kcal</em>
+        </div>
+      </div>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fg pro" id="ringPro" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-label">
+          <b id="proNow">0</b>
+          <span id="proGoalLbl">/ 160</span>
+          <em>g protein</em>
+        </div>
+      </div>
+    </div>
+
+    <p class="remaining" id="remaining"></p>
+
+    <div class="macro-strip" id="macroStrip"></div>
+
+    <div class="entries" id="entries"></div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="view" id="view-history" hidden>
+    <div class="hist-summary" id="histSummary"></div>
+    <div class="hist-list" id="histList"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="view-settings" hidden>
+
+    <div class="card">
+      <h2>Daily goals</h2>
+      <label class="field">
+        <span>Calories (kcal)</span>
+        <input type="number" id="goalCal" inputmode="numeric" min="0" step="10">
+      </label>
+      <label class="field">
+        <span>Protein (g)</span>
+        <input type="number" id="goalPro" inputmode="numeric" min="0" step="5">
+      </label>
+      <p class="hint">Applies to every day, including days already logged.</p>
+    </div>
+
+    <div class="card">
+      <h2>CSV on this device</h2>
+      <p class="hint" id="fsHint"></p>
+      <div class="btnrow">
+        <button class="btn" id="btnExport">Export / share CSV</button>
+        <button class="btn" id="btnImport">Import CSV</button>
+      </div>
+      <div class="btnrow" id="fsRow" hidden>
+        <button class="btn" id="btnLinkFile">Link a CSV file</button>
+        <button class="btn" id="btnSaveFile" hidden>Save to linked file</button>
+      </div>
+      <p class="hint" id="linkedFileLbl"></p>
+      <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
+    </div>
+
+    <div class="card">
+      <h2>Photo estimates</h2>
+      <label class="field">
+        <span>Anthropic API key</span>
+        <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off"
+               autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>Estimate quality</span>
+        <select id="effort">
+          <option value="low">Fast</option>
+          <option value="medium">Balanced</option>
+          <option value="high">Careful</option>
+        </select>
+      </label>
+      <p class="hint">
+        The key is stored only in this browser on this device and is sent straight to
+        Anthropic. Anyone with your unlocked phone can read it — use a key you can rotate.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Data</h2>
+      <p class="hint" id="storageInfo"></p>
+      <div class="btnrow">
+        <button class="btn danger" id="btnWipe">Delete all data</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ ADD BUTTONS ============ -->
+<div class="fabrow" id="fabrow">
+  <button class="fab secondary" id="btnManual" aria-label="Add manually">&#43;</button>
+  <label class="fab primary" for="photoInput" aria-label="Estimate from photo">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+      <path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"
+            fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </svg>
+  </label>
+  <input type="file" id="photoInput" accept="image/*" hidden>
+</div>
+
+<!-- ============ TAB BAR ============ -->
+<nav class="tabbar">
+  <button class="tab active" data-view="today">Today</button>
+  <button class="tab" data-view="history">History</button>
+  <button class="tab" data-view="settings">Settings</button>
+</nav>
+
+<!-- ============ SHEET (review / edit) ============ -->
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <button class="linkbtn" id="sheetCancel">Cancel</button>
+    <h2 id="sheetTitle">Review</h2>
+    <button class="linkbtn strong" id="sheetSave">Save</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

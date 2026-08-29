@@ -1,5 +1,8 @@
 # YouTube Watch Log
 
+> Also in this repo: [`foodlog/`](foodlog/) — a private calorie and protein tracker
+> that installs to your iPhone home screen. Unrelated to the watch log below.
+
 Log every YouTube video you watch **on any device**, store it in a local SQLite
 database, and review/monitor it from a Streamlit dashboard.
 
